@@ -28,6 +28,7 @@ export default function ServerStatus() {
         <p className="text-sm text-white">Server: <span className={`font-semibold ${online ? "text-volt" : "text-red-300"}`}>{online ? "Online" : error ? "Status unavailable" : status ? "Offline" : "Checking…"}</span>
           {online && <span className="ml-2 font-mono text-xs text-mist">{status?.players?.online ?? 0}/{status?.players?.max ?? "?"} players</span>}
         {online && status?.version?.name_clean && <span className="ml-2 font-mono text-xs text-mist">{status.version.name_clean}</span>}
+        </p>
       </div>
       <span className="font-mono text-xs text-mist">Java {SERVER_IP} · auto-refresh 60s</span>
     </div>
