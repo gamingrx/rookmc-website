@@ -8,9 +8,19 @@ const cors = {
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Access-Control-Max-Age": "86400",
-};
-const ladders = new Set(["overall", "sword", "axe", "bow", "crystal", "tntcart", "netpot", "mace", "spearmace", "spearelytra", "builduhc"]);
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+const ladders = new Set([
+  "overall",
+  "sword",
+  "axe",
+  "archer",
+  "crystal",
+  "tntcart",
+  "netpot",
+  "mace",
+  "builduhc",
+  "diamondpotion",
+  "netheritepotion"
+]);
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
