@@ -1,0 +1,22 @@
+# Paste your Cloudflare Worker ingest endpoint and secret here.
+api-url: "https://rookmc-api.YOUR-SUBDOMAIN.workers.dev/api/ingest"
+api-token: "CHANGE-ME"
+
+# Existing ZPP placeholder format. Confirm with /papi parse me %zpp_elo_ladder_Sword% first.
+elo-placeholder: "%zpp_elo_ladder_{ladder}%"
+
+sync-interval-seconds: 60
+debug: false
+
+# Ladder IDs are normalized to lowercase for the website API.
+ladders:
+  - Sword
+  - Axe
+  - Bow
+  - Crystal
+  - TNTCart
+  - Netpot
+  - Mace
+  - SpearMace
+  - SpearElytra
+  - BuildUHC

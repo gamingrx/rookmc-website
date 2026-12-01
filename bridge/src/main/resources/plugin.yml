@@ -1,0 +1,6 @@
+name: RookMCWebBridge
+version: 1.0.0
+main: top.rookmc.webbridge.RookMCWebBridge
+api-version: '1.21'
+softdepend: [PlaceholderAPI]
+author: RookMC
