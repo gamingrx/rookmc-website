@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-    - master
+      - master
     paths:
       - "api/**"
       - ".github/workflows/deploy-api.yml"
