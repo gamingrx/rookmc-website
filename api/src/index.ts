@@ -8,6 +8,8 @@ const cors = {
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Access-Control-Max-Age": "86400",
+};
+
 const ladders = new Set([
   "overall",
   "sword",
