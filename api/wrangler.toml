@@ -5,5 +5,5 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "rookmc-stats"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "1c74850a-5673-400e-ac12-f429568ede34"
 migrations_dir = "migrations"
