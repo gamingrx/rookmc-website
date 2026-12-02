@@ -103,6 +103,43 @@ export default {
       });
     }
 
+    if (url.pathname === "/api/search" && request.method === "GET") {
+      const name = (url.searchParams.get("name") || "").trim().slice(0, 16);
+
+      if (name.length < 2) {
+        return json({ error: "Enter at least 2 characters" }, 400);
+      }
+
+      const result = await env.DB.prepare(`
+        SELECT
+          player_uuid AS uuid,
+          MAX(player_name) AS name,
+          COALESCE(MAX(NULLIF(prefix,'')), 'PLAYER') AS tag,
+          COALESCE(SUM(kills),0) AS kills,
+          COALESCE(SUM(deaths),0) AS deaths,
+          COALESCE(SUM(wins),0) AS wins,
+          COALESCE(SUM(losses),0) AS losses,
+          COALESCE(MAX(streak),0) AS streak,
+          COALESCE(MAX(elo),0) AS elo
+        FROM ladder_stats
+        WHERE player_name LIKE ? COLLATE NOCASE
+        GROUP BY player_uuid
+        ORDER BY
+          CASE WHEN LOWER(MAX(player_name)) = LOWER(?) THEN 0 ELSE 1 END,
+          name COLLATE NOCASE
+        LIMIT 20
+      `).bind(`%${name}%`, name).all();
+
+      const players = (result.results || []).map((r: any) => ({
+        ...r,
+        kdr: r.deaths > 0
+          ? Number((r.kills / r.deaths).toFixed(2))
+          : Number(r.kills || 0),
+      }));
+
+      return json({ players });
+    }
+
     if (url.pathname === "/api/player" && request.method === "GET") {
       const uuid = url.searchParams.get("uuid");
 
