@@ -45,13 +45,13 @@ export default {
       if (!ladders.has(ladder)) return json({ error: "Unknown ladder", ladders: [...ladders] }, 400);
       let result;
       if (ladder === "overall") {
-        result = await env.DB.prepare(`SELECT player_uuid AS uuid, player_name AS name, 'PLAYER' AS tag,
+        result = await env.DB.prepare(`SELECT player_uuid AS uuid, player_name AS name, COALESCE(MAX(NULLIF(prefix,'')), 'PLAYER') AS tag, NULL AS tier,
           COALESCE(SUM(kills),0) AS kills, COALESCE(SUM(wins),0) AS wins,
           COALESCE(MAX(streak),0) AS streak, COALESCE(MAX(elo),0) AS elo,
           COALESCE(SUM(deaths),0) AS deaths
           FROM ladder_stats GROUP BY player_uuid ORDER BY elo DESC, wins DESC LIMIT 100`).all();
       } else {
-        result = await env.DB.prepare(`SELECT player_uuid AS uuid, player_name AS name, 'PLAYER' AS tag,
+        result = await env.DB.prepare(`SELECT player_uuid AS uuid, player_name AS name, COALESCE(NULLIF(prefix,''), 'PLAYER') AS tag, tier,
           COALESCE(kills,0) AS kills, COALESCE(wins,0) AS wins,
           COALESCE(streak,0) AS streak, COALESCE(elo,0) AS elo,
           COALESCE(deaths,0) AS deaths
@@ -85,16 +85,18 @@ export default {
         const ladder = String(p.ladder || "").toLowerCase();
         const elo = Number(p.elo);
         if (!uuid || !name || !ladders.has(ladder) || ladder === "overall" || !Number.isFinite(elo)) continue;
-        statements.push(env.DB.prepare(`INSERT INTO ladder_stats (player_uuid, player_name, ladder, elo, wins, losses, kills, deaths, streak, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        statements.push(env.DB.prepare(`INSERT INTO ladder_stats (player_uuid, player_name, ladder, elo, wins, losses, kills, deaths, streak, prefix, tier, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(player_uuid, ladder) DO UPDATE SET
             player_name=excluded.player_name, elo=excluded.elo,
+            prefix=COALESCE(excluded.prefix, ladder_stats.prefix),
+            tier=COALESCE(excluded.tier, ladder_stats.tier),
             wins=COALESCE(excluded.wins, ladder_stats.wins),
             losses=COALESCE(excluded.losses, ladder_stats.losses),
             kills=COALESCE(excluded.kills, ladder_stats.kills),
             deaths=COALESCE(excluded.deaths, ladder_stats.deaths),
             streak=COALESCE(excluded.streak, ladder_stats.streak), updated_at=excluded.updated_at`)
-          .bind(uuid, name, ladder, Math.round(elo), p.wins ?? null, p.losses ?? null, p.kills ?? null, p.deaths ?? null, p.streak ?? null, now));
+          .bind(uuid, name, ladder, Math.round(elo), p.wins ?? null, p.losses ?? null, p.kills ?? null, p.deaths ?? null, p.streak ?? null, p.prefix ?? null, p.tier ?? null, now));
       }
       if (statements.length) await env.DB.batch(statements);
       return json({ ok: true, received: body.players.length, saved: statements.length, updatedAt: now });
