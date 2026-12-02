@@ -1,6 +1,7 @@
 export type LBRow = {
   name: string;
   tag: string;
+  tier?: string;
   kills: number;
   wins: number;
   streak: number;
