@@ -25,8 +25,9 @@ const ladders = new Set([
   "archer",
   "crystal",
   "tntcart",
-  "netpot",
   "mace",
+  "spearmace",
+  "spearelytra",
   "builduhc",
   "diamondpotion",
   "netheritepotion"
