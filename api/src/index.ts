@@ -67,7 +67,7 @@ export default {
       if (ladder === "overall") {
         result = await env.DB.prepare(
           `
-          SELECT ladder_stats.player_uuid AS uuid, player_name AS name,
+          SELECT ladder_stats.player_uuid AS uuid, MAX(ladder_stats.player_name) AS name,
             COALESCE(MAX(NULLIF(prefix,'')), 'PLAYER') AS tag,
             NULL AS tier,
             COALESCE(SUM(kills),0) AS kills,
