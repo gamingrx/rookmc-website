@@ -4,6 +4,7 @@ import Nav from "./components/Nav";
 import Hero, { Marquee, StatsBand } from "./components/Hero";
 import Server from "./components/Server";
 import Leaderboard from "./components/Leaderboard";
+import PlayerProfile from "./components/PlayerProfile";
 import Ranks from "./components/Ranks";
 import DiscordSection from "./components/Discord";
 import Footer from "./components/Footer";
@@ -38,18 +39,53 @@ function Toast() {
 }
 
 export default function App() {
+  const [playerUuid, setPlayerUuid] = useState<string | null>(() => {
+    const match = window.location.pathname.match(/^\/player\/([a-f0-9-]{36})\/?$/i);
+    return match ? match[1] : null;
+  });
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const match = window.location.pathname.match(/^\/player\/([a-f0-9-]{36})\/?$/i);
+      setPlayerUuid(match ? match[1] : null);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const openPlayer = (uuid: string) => {
+    window.history.pushState({}, "", `/player/${uuid}`);
+    setPlayerUuid(uuid);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="relative min-h-screen bg-ink text-white">
       <div className="noise-overlay" aria-hidden="true" />
       <Nav />
       <main>
-        <Hero />
-        <Marquee />
-        <StatsBand />
-        <Server />
-        <Leaderboard />
-        <Ranks />
-        <DiscordSection />
+        {playerUuid ? (
+          <PlayerProfile
+            uuid={playerUuid}
+            onBack={() => {
+              window.history.pushState({}, "", "/");
+              setPlayerUuid(null);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onPlayerClick={openPlayer}
+          />
+        ) : (
+          <>
+            <Hero />
+            <Marquee />
+            <StatsBand />
+            <Server />
+            <Leaderboard onPlayerClick={openPlayer} />
+            <Ranks />
+            <DiscordSection />
+          </>
+        )}
       </main>
       <Footer />
       <Toast />
