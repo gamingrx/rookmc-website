@@ -22,9 +22,9 @@ function Trend({ t }: { t: LBRow["trend"] }) {
   return <Minus className="h-4 w-4 text-mist" />;
 }
 
-function PodiumCard({ row, rank, active, big }: { row: LBRow; rank: number; active: TabId; big?: boolean }) {
+function PodiumCard({ row, rank, active, big, onPlayerClick }: { row: LBRow; rank: number; active: TabId; big?: boolean; onPlayerClick: (uuid: string) => void }) {
   return (
-    <div className={cn("relative flex flex-col items-center rounded-3xl border p-6 text-center transition-all duration-500", big ? "border-volt/50 bg-gradient-to-b from-volt/12 to-panel shadow-[0_0_60px_rgba(185,241,44,0.15)]" : "border-white/10 bg-panel/70")}>
+    <div onClick={() => row.uuid && onPlayerClick(row.uuid)} className={cn("relative flex flex-col items-center rounded-3xl border p-6 text-center transition-all duration-500", big ? "border-volt/50 bg-gradient-to-b from-volt/12 to-panel shadow-[0_0_60px_rgba(185,241,44,0.15)]" : "border-white/10 bg-panel/70")}>
       {big && <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-volt px-3.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink"><Crown className="h-3 w-3" />Season Leader</span>}
       <span className={cn("font-mono text-xs", big ? "text-volt" : "text-mist")}>#{rank}</span>
       <div className="mt-3"><Avatar name={row.name} size={big ? 72 : 56} /></div>
@@ -41,7 +41,7 @@ function PodiumCard({ row, rank, active, big }: { row: LBRow; rank: number; acti
   );
 }
 
-export default function Leaderboard() {
+export default function Leaderboard({ onPlayerClick }: { onPlayerClick: (uuid: string) => void }) {
   const [tab, setTab] = useState<TabId>("elo");
   const [ladder, setLadder] = useState("overall");
   const [apiRows, setApiRows] = useState<LBRow[] | null>(null);
@@ -151,9 +151,9 @@ export default function Leaderboard() {
 
         {!searching && <Reveal>
           <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3 md:gap-5 xl:gap-6">
-            {second && <div className="rise order-2 md:order-1" style={{ animationDelay: "0ms" }}><PodiumCard row={second} rank={2} active={tab} /></div>}
-            {first && <div className="rise order-1 md:order-2" style={{ animationDelay: "120ms" }}><PodiumCard row={first} rank={1} active={tab} big /></div>}
-            {third && <div className="rise order-3 md:order-3" style={{ animationDelay: "240ms" }}><PodiumCard row={third} rank={3} active={tab} /></div>}
+            {second && <div className="rise order-2 md:order-1" style={{ animationDelay: "0ms" }}><PodiumCard row={second} rank={2} active={tab} onPlayerClick={onPlayerClick} /></div>}
+            {first && <div className="rise order-1 md:order-2" style={{ animationDelay: "120ms" }}><PodiumCard row={first} rank={1} active={tab} big onPlayerClick={onPlayerClick} /></div>}
+            {third && <div className="rise order-3 md:order-3" style={{ animationDelay: "240ms" }}><PodiumCard row={third} rank={3} active={tab} onPlayerClick={onPlayerClick} /></div>}
           </div>
         </Reveal>}
         <Reveal delay={120}>
@@ -165,7 +165,7 @@ export default function Leaderboard() {
             <div key={`${tab}-${ladder}`}>
               {displayRows.map((r, i) => {
                 const rank = searching ? i + 1 : i + 4;
-                return <div key={r.uuid ?? r.name} className="rise group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/5 px-3 py-3.5 transition-colors duration-200 last:border-0 hover:bg-white/4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-6 sm:py-4 xl:py-5" style={{ animationDelay: `${i * 45}ms` }}>
+                return <div key={r.uuid ?? r.name} onClick={() => r.uuid && onPlayerClick(r.uuid)} className="rise group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/5 px-3 py-3.5 transition-colors duration-200 last:border-0 hover:bg-white/4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-6 sm:py-4 xl:py-5" style={{ animationDelay: `${i * 45}ms` }}>
                   <span className="font-mono text-sm text-mist"><span className="text-white/30">#</span>{rank}</span>
                   <span className="flex min-w-0 items-center gap-3.5"><Avatar name={r.name} size={38} /><span className="min-w-0"><span className="block truncate text-sm font-semibold text-white">{r.name}</span><span className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="font-mono text-[10px] tracking-widest text-mist">[{r.tag || "PLAYER"}]</span>
