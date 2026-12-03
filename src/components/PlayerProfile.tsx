@@ -222,12 +222,12 @@ export default function PlayerProfile({
                 <Avatar name={name} size={104} />
               ) : (
                 <img
-                  src={`https://mc-heads.net/avatar/${encodeURIComponent(uuid)}/104`}
+                  src={`https://mc-heads.net/head/${encodeURIComponent(uuid)}/144`}
                   alt={`${name} Minecraft head`}
-                  width={104}
-                  height={104}
+                  width={144}
+                  height={144}
                   onError={() => setHeadFailed(true)}
-                  className="h-[104px] w-[104px] rounded-2xl border border-white/10 bg-white/5"
+                  className="h-36 w-36 object-contain drop-shadow-[0_0_24px_rgba(185,241,44,0.18)]"
                 />
               )}
               <div className="min-w-0 flex-1">
