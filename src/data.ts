@@ -40,7 +40,7 @@ export type Rank = {
   color: string;
   badge?: string;
   featured?: boolean;
-  chat: { code: string; rankTag: string; player: string; message: string };
+  price: number;
   perks: string[];
 };
 
@@ -48,53 +48,36 @@ export const ranks: Rank[] = [
   {
     id: "vip",
     name: "VIP",
+    price: 150,
     color: "#4ade80",
-    chat: { code: "LT5", rankTag: "[VIP]", player: "Leo", message: "anyone for a duel?" },
     perks: [
-      "Party of up to 4 members",
-      "Leather and gold armor trim effects",
-      "5 shield presets",
-      "1 offhand item",
-      "2 death effects",
-      "VIP prefix before your nametag",
-      "VIP role in Discord",
+      "Cosmetic VIP rank identity",
+      "VIP prefix and Discord role, where enabled",
     ],
   },
   {
     id: "vip-plus",
     name: "VIP+",
+    price: 300,
     color: "#2dd4bf",
     badge: "Includes all VIP perks",
-    chat: { code: "HT4", rankTag: "[VIP+]", player: "Mia", message: "queue up for sword" },
     perks: [
-      "Party of up to 8 players",
-      "Iron and diamond armor trim effects",
-      "9 shield presets in total",
-      "2 offhand items",
-      "7 kill effects",
-      "/fly in the lobby",
-      "VIP+ prefix",
-      "Custom chat color",
-      "2 saved kit layouts",
-      "VIP+ role in Discord",
+      "Everything in VIP",
+      "Cosmetic VIP+ rank identity",
+      "Custom chat colour, where enabled",
     ],
   },
   {
     id: "elite",
     name: "Elite",
+    price: 500,
     color: "#f2c14e",
     badge: "Top rank",
     featured: true,
-    chat: { code: "LT2", rankTag: "ELITE ✦", player: "Rin", message: "gg, close fight" },
     perks: [
       "Everything in VIP+",
-      "All cosmetics sections",
-      "Early access to future cosmetics",
-      "Party of 12 members in total",
-      "4 saved kit layouts in total",
-      "Custom name color and suffix",
-      "Elite role in Discord",
-      "Discord support",
+      "Cosmetic Elite rank identity",
+      "Custom name colour and suffix, where enabled",
     ],
   },
 ];
@@ -110,39 +93,6 @@ export const modes = [
   "Skywars",
   "KOTH",
   "Duels",
-];
-
-export const chatMessages = [
-  {
-    name: "Kryo",
-    color: "#b9f12c",
-    time: "21:04",
-    text: "just hit a 38 win streak on sumo. someone stop me",
-  },
-  {
-    name: "Vexil",
-    color: "#4cc9f0",
-    time: "21:04",
-    text: "gg. rematching you in the final tonight, no excuses",
-  },
-  {
-    name: "Nyx",
-    color: "#f2c14e",
-    time: "21:05",
-    text: "KOTH starts in 5 minutes, finals bracket is stacked",
-  },
-  {
-    name: "Sahat",
-    color: "#ff6b6b",
-    time: "21:06",
-    text: "upgraded to Elite for the cosmetics. zero regrets",
-  },
-  {
-    name: "Ryn",
-    color: "#a78bfa",
-    time: "21:07",
-    text: "anyone up for 2v2 practice? need a partner for the cup",
-  },
 ];
 
 export const DISCORD_URL = "https://discord.rookmc.top";

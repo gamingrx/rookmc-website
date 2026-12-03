@@ -39,16 +39,11 @@ function RankCard({ rank, index }: { rank: Rank; index: number }) {
           )}
         </div>
 
-        {/* in-chat preview */}
-        <div className="mt-6 rounded-xl border border-white/5 bg-ink/80 px-4 py-3.5 font-mono text-xs leading-relaxed">
-          <span className="text-mist/60">{rank.chat.code}</span>
-          <span className="mx-2 text-white/25">|</span>
-          <span style={{ color: rank.color }}>{rank.chat.rankTag}</span>
-          <span className="ml-1.5" style={{ color: rank.color }}>
-            {rank.chat.player}
-          </span>
-          <span className="text-white/40">: </span>
-          <span className="text-mist">{rank.chat.message}</span>
+        <div className="mt-6">
+          <div className="font-display text-3xl font-extrabold text-white">
+            ৳{rank.price}
+            <span className="ml-2 font-sans text-sm font-medium text-mist">/ month</span>
+          </div>
         </div>
 
         {/* perks */}
@@ -96,7 +91,7 @@ export default function Ranks() {
               <span className="text-outline">rank.</span>
             </>
           }
-          description="Support RookMC and flex in style — chat prefixes, armor trims, kill & death effects, shield presets and bigger parties. Every perk is cosmetic or lobby-only, so PvP stays fair for everyone."
+          description="Support RookMC with optional cosmetic perks. Paid ranks do not provide combat advantages, better gear, Elo boosts, or matchmaking benefits."
         />
 
         <div className="grid gap-5 md:grid-cols-3">
@@ -107,9 +102,9 @@ export default function Ranks() {
 
         <Reveal delay={200}>
           <p className="mt-8 text-center font-mono text-xs text-mist">
-            Ranks are claimed in our Discord — join{" "}
-            <span className="text-volt">discord.rookmc.top</span> and open a ticket · Perks apply
-            instantly · VIP+ and Elite include all lower rank perks
+            For rank enquiries, visit our official Discord — join{" "}
+            <span className="text-volt">discord.rookmc.top</span> and open a ticket.
+            VIP+ and Elite include lower-rank cosmetic perks.
           </p>
         </Reveal>
       </div>

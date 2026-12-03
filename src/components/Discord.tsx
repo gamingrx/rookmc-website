@@ -1,6 +1,6 @@
-import { ArrowUpRight, Hash } from "lucide-react";
-import { Avatar, Counter, Reveal, SectionHeading } from "./shared";
-import { chatMessages, DISCORD_URL } from "../data";
+import { ArrowUpRight } from "lucide-react";
+import { Reveal, SectionHeading } from "./shared";
+import { DISCORD_URL } from "../data";
 
 function DiscordMark({ className }: { className?: string }) {
   return (
@@ -20,88 +20,59 @@ export default function DiscordSection() {
           <div className="absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-volt/8 blur-[110px]" />
 
           <div className="relative grid items-center gap-12 lg:grid-cols-2">
-            {/* left */}
             <div>
               <SectionHeading
                 index="04"
-                label="Join Discord"
+                label="Official Community"
                 title={
                   <>
-                    Enter the
+                    Connect with
                     <br />
-                    <span className="text-volt">war room.</span>
+                    <span className="text-volt">RookMC.</span>
                   </>
                 }
-                description="Scrims, tournaments, patch notes, LFG channels and a staff team that actually answers. If it happens on RookMC, it starts on Discord."
+                description="Join the official Discord to connect with the community, check server announcements, and find the right place to ask questions."
               />
 
-              <Reveal delay={180}>
-                <div className="mb-8 flex flex-wrap gap-6">
-                  {[
-                    { v: 8412, s: "+", l: "Members" },
-                    { v: 1180, s: "", l: "Online now" },
-                    { v: 96, s: "%", l: "Tickets answered" },
-                  ].map((s) => (
-                    <div key={s.l}>
-                      <div className="font-display text-2xl font-extrabold text-white sm:text-3xl">
-                        <Counter to={s.v} suffix={s.s} />
-                      </div>
-                      <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-mist">
-                        {s.l}
-                      </div>
-                    </div>
-                  ))}
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <p className="text-sm font-semibold text-white">Server announcements</p>
+                  <p className="mt-1 text-xs leading-relaxed text-mist">Check official updates and important server news.</p>
                 </div>
-              </Reveal>
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <p className="text-sm font-semibold text-white">Community</p>
+                  <p className="mt-1 text-xs leading-relaxed text-mist">Meet other players and find people to practice with.</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 sm:col-span-2">
+                  <p className="text-sm font-semibold text-white">Questions and rank enquiries</p>
+                  <p className="mt-1 text-xs leading-relaxed text-mist">Use the official Discord channels to ask about the server or rank purchases.</p>
+                </div>
+              </div>
 
-              <Reveal delay={240}>
+              <Reveal delay={180}>
                 <a
                   href={DISCORD_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="group inline-flex items-center gap-3 rounded-full bg-volt px-8 py-4 text-sm font-semibold text-ink transition-all duration-300 hover:shadow-[0_0_50px_rgba(185,241,44,0.5)]"
+                  className="group mt-8 inline-flex items-center gap-3 rounded-full bg-volt px-8 py-4 text-sm font-semibold text-ink transition-all duration-300 hover:shadow-[0_0_50px_rgba(185,241,44,0.5)]"
                 >
                   <DiscordMark className="h-5 w-5" />
-                  discord.rookmc.top
+                  Join the official Discord
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
               </Reveal>
             </div>
 
-            {/* right — chat mock */}
             <Reveal delay={150}>
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink/80 shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
-                <div className="flex items-center justify-between border-b border-white/8 px-5 py-3.5">
-                  <span className="flex items-center gap-2 font-mono text-xs text-white">
-                    <Hash className="h-4 w-4 text-volt" />
-                    general
-                  </span>
-                  <span className="flex items-center gap-2 font-mono text-[11px] text-mist">
-                    <span className="h-1.5 w-1.5 rounded-full bg-volt pulse-dot" />
-                    1,180 online
-                  </span>
-                </div>
-                <div className="space-y-5 p-5">
-                  {chatMessages.map((m) => (
-                    <div key={m.name + m.time} className="flex gap-3.5">
-                      <Avatar name={m.name} size={36} />
-                      <div className="min-w-0">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-sm font-semibold" style={{ color: m.color }}>
-                            {m.name}
-                          </span>
-                          <span className="font-mono text-[10px] text-mist">{m.time}</span>
-                        </div>
-                        <p className="mt-0.5 text-sm leading-relaxed text-white/80">{m.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="border-t border-white/8 px-5 py-3.5">
-                  <div className="flex items-center gap-2.5 rounded-lg border border-white/8 bg-white/4 px-4 py-2.5">
-                    <span className="text-sm text-mist">Message #general</span>
-                    <span className="ml-auto h-4 w-2 animate-pulse bg-volt/70" />
-                  </div>
+              <div className="rounded-2xl border border-white/10 bg-ink/80 p-7 shadow-[0_30px_80px_rgba(0,0,0,0.5)] sm:p-9">
+                <div className="font-mono text-xs uppercase tracking-[0.2em] text-volt">ROOKMC NETWORK</div>
+                <h3 className="mt-4 font-display text-2xl font-extrabold text-white">One community. Fair PvP.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-mist">
+                  Whether you are looking for practice, server information, or help with a rank, the official Discord is the place to start.
+                </p>
+                <div className="mt-7 border-t border-white/10 pt-5">
+                  <p className="text-xs text-mist">Official invite</p>
+                  <p className="mt-1 font-mono text-sm text-white">discord.rookmc.top</p>
                 </div>
               </div>
             </Reveal>
