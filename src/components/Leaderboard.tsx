@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Crown, Minus, TrendingDown, TrendingUp, RefreshCw, Search } from "lucide-react";
 import { cn } from "../utils/cn";
-import { Avatar, Reveal, SectionHeading } from "./shared";
+import { Reveal, SectionHeading } from "./shared";
+import MinecraftHead2D from "./MinecraftHead2D";
 import { leaderboard as demoLeaderboard, lbTabs, ladders, type LBRow } from "../data";
 
 type TabId = (typeof lbTabs)[number]["id"];
@@ -54,7 +55,7 @@ function PodiumCard({ row, rank, active, big, onPlayerClick }: { row: LBRow; ran
     <div onClick={() => row.uuid && onPlayerClick(row.uuid)} className={cn("relative flex flex-col items-center rounded-3xl border p-6 text-center transition-all duration-500", big ? "border-volt/50 bg-gradient-to-b from-volt/12 to-panel shadow-[0_0_60px_rgba(185,241,44,0.15)]" : "border-white/10 bg-panel/70")}>
       {big && <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-volt px-3.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink"><Crown className="h-3 w-3" />Season Leader</span>}
       <span className={cn("font-mono text-xs", big ? "text-volt" : "text-mist")}>#{rank}</span>
-      <div className="mt-3"><Avatar name={row.name} size={big ? 72 : 56} /></div>
+      <div className="mt-3"><MinecraftHead2D name={row.name} uuid={row.uuid} size={big ? 72 : 56} /></div>
       <h3 className={cn("mt-3 font-display font-bold text-white", big ? "text-xl" : "text-base")}>{row.name}</h3>
       <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
         <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] tracking-widest text-mist">[{renderMinecraftPrefix(row.tag || "PLAYER")}]</span>
@@ -106,7 +107,7 @@ export default function Leaderboard({ onPlayerClick }: { onPlayerClick: (uuid: s
     [rows, search]
   );
   const searching = search.trim().length > 0;
-  const displayRows = searching ? filteredRows : filteredRows.slice(3);
+  const displayRows = searching ? filteredRows : filteredRows.slice(3, 10);
   const [first, second, third] = rows;
   const updatedLabel = lastUpdated ? new Date(lastUpdated).toLocaleTimeString() : "not connected";
   const selectedLadder = ladders.find((item) => item.id === ladder)?.label ?? ladder;
@@ -194,7 +195,7 @@ export default function Leaderboard({ onPlayerClick }: { onPlayerClick: (uuid: s
                 const rank = searching ? i + 1 : i + 4;
                 return <div key={r.uuid ?? r.name} onClick={() => r.uuid && onPlayerClick(r.uuid)} className="rise group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/5 px-3 py-3.5 transition-colors duration-200 last:border-0 hover:bg-white/4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-6 sm:py-4 xl:py-5" style={{ animationDelay: `${i * 45}ms` }}>
                   <span className="font-mono text-sm text-mist"><span className="text-white/30">#</span>{rank}</span>
-                  <span className="flex min-w-0 items-center gap-3.5"><Avatar name={r.name} size={38} /><span className="min-w-0"><span className="block truncate text-sm font-semibold text-white">{r.name}</span><span className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-3.5"><MinecraftHead2D name={r.name} uuid={r.uuid} size={38} /><span className="min-w-0"><span className="block truncate text-sm font-semibold text-white">{r.name}</span><span className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="font-mono text-[10px] tracking-widest text-mist">[{renderMinecraftPrefix(r.tag || "PLAYER")}]</span>
                     {r.tier && r.tier !== "—" && <span className="rounded border border-volt/30 bg-volt/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-volt">{r.tier}</span>}
                   </span></span></span>
