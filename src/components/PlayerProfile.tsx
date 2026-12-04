@@ -82,11 +82,25 @@ const date = (value: string) =>
   });
 
 const renderMinecraftPrefix = (prefix: string) => {
+  const legacyColors: Record<string, string> = {
+    "0": "#000000", "1": "#0000AA", "2": "#00AA00",
+    "3": "#00AAAA", "4": "#AA0000", "5": "#AA00AA",
+    "6": "#FFAA00", "7": "#AAAAAA", "8": "#555555",
+    "9": "#5555FF", a: "#55FF55", b: "#55FFFF",
+    c: "#FF5555", d: "#FF55FF", e: "#FFFF55",
+    f: "#FFFFFF",
+  };
+
   let color: string | undefined;
 
-  return prefix.split(/(&#[0-9a-fA-F]{6}|&r)/gi).map((part, index) => {
+  return prefix.split(/(&#[0-9a-fA-F]{6}|&[0-9a-fA-F]|&r)/gi).map((part, index) => {
     if (/^&#[0-9a-fA-F]{6}$/i.test(part)) {
       color = `#${part.slice(2)}`;
+      return null;
+    }
+
+    if (/^&[0-9a-fA-F]$/i.test(part)) {
+      color = legacyColors[part[1].toLowerCase()];
       return null;
     }
 
