@@ -22,6 +22,33 @@ function Trend({ t }: { t: LBRow["trend"] }) {
   return <Minus className="h-4 w-4 text-mist" />;
 }
 
+const renderMinecraftPrefix = (prefix: string) => {
+  const legacyColors: Record<string, string> = {
+    "0": "#000000", "1": "#0000AA", "2": "#00AA00",
+    "3": "#00AAAA", "4": "#AA0000", "5": "#AA00AA",
+    "6": "#FFAA00", "7": "#AAAAAA", "8": "#555555",
+    "9": "#5555FF", a: "#55FF55", b: "#55FFFF",
+    c: "#FF5555", d: "#FF55FF", e: "#FFFF55",
+    f: "#FFFFFF",
+  };
+  let color: string | undefined;
+  return prefix.split(/(&#[0-9a-fA-F]{6}|&[0-9a-fA-F]|&r)/gi).map((part, index) => {
+    if (/^&#[0-9a-fA-F]{6}$/i.test(part)) {
+      color = `#${part.slice(2)}`;
+      return null;
+    }
+    if (/^&[0-9a-fA-F]$/i.test(part)) {
+      color = legacyColors[part[1].toLowerCase()];
+      return null;
+    }
+    if (/^&r$/i.test(part)) {
+      color = undefined;
+      return null;
+    }
+    return <span key={index} style={color ? { color } : undefined}>{part}</span>;
+  });
+};
+
 function PodiumCard({ row, rank, active, big, onPlayerClick }: { row: LBRow; rank: number; active: TabId; big?: boolean; onPlayerClick: (uuid: string) => void }) {
   return (
     <div onClick={() => row.uuid && onPlayerClick(row.uuid)} className={cn("relative flex flex-col items-center rounded-3xl border p-6 text-center transition-all duration-500", big ? "border-volt/50 bg-gradient-to-b from-volt/12 to-panel shadow-[0_0_60px_rgba(185,241,44,0.15)]" : "border-white/10 bg-panel/70")}>
@@ -30,7 +57,7 @@ function PodiumCard({ row, rank, active, big, onPlayerClick }: { row: LBRow; ran
       <div className="mt-3"><Avatar name={row.name} size={big ? 72 : 56} /></div>
       <h3 className={cn("mt-3 font-display font-bold text-white", big ? "text-xl" : "text-base")}>{row.name}</h3>
       <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
-        <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] tracking-widest text-mist">[{row.tag || "PLAYER"}]</span>
+        <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] tracking-widest text-mist">[{renderMinecraftPrefix(row.tag || "PLAYER")}]</span>
         {row.tier && row.tier !== "—" && <span className="rounded-md border border-volt/30 bg-volt/10 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-volt">{row.tier}</span>}
       </div>
       <div className="mt-4 border-t border-white/8 pt-4">
@@ -168,7 +195,7 @@ export default function Leaderboard({ onPlayerClick }: { onPlayerClick: (uuid: s
                 return <div key={r.uuid ?? r.name} onClick={() => r.uuid && onPlayerClick(r.uuid)} className="rise group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/5 px-3 py-3.5 transition-colors duration-200 last:border-0 hover:bg-white/4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-6 sm:py-4 xl:py-5" style={{ animationDelay: `${i * 45}ms` }}>
                   <span className="font-mono text-sm text-mist"><span className="text-white/30">#</span>{rank}</span>
                   <span className="flex min-w-0 items-center gap-3.5"><Avatar name={r.name} size={38} /><span className="min-w-0"><span className="block truncate text-sm font-semibold text-white">{r.name}</span><span className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[10px] tracking-widest text-mist">[{r.tag || "PLAYER"}]</span>
+                    <span className="font-mono text-[10px] tracking-widest text-mist">[{renderMinecraftPrefix(r.tag || "PLAYER")}]</span>
                     {r.tier && r.tier !== "—" && <span className="rounded border border-volt/30 bg-volt/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-volt">{r.tier}</span>}
                   </span></span></span>
                   <span className="hidden sm:block"><Trend t={r.trend} /></span>
