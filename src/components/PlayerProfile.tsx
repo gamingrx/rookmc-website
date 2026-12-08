@@ -81,7 +81,7 @@ const date = (value: string) =>
     timeStyle: "short",
   });
 
-const renderMinecraftPrefix = (prefix: string) => {
+const renderMinecraftPrefix = (prefix: string, tier?: string | null) => {
   const legacyColors: Record<string, string> = {
     "0": "#000000", "1": "#0000AA", "2": "#00AA00",
     "3": "#00AAAA", "4": "#AA0000", "5": "#AA00AA",
@@ -91,32 +91,79 @@ const renderMinecraftPrefix = (prefix: string) => {
     f: "#FFFFFF",
   };
 
+  const miniColors: Record<string, string> = {
+    black: "#000000", dark_blue: "#0000AA",
+    dark_green: "#00AA00", dark_aqua: "#00AAAA",
+    dark_red: "#AA0000", dark_purple: "#AA00AA",
+    gold: "#FFAA00", gray: "#AAAAAA",
+    dark_gray: "#555555", blue: "#5555FF",
+    green: "#55FF55", aqua: "#55FFFF",
+    red: "#FF5555", light_purple: "#FF55FF",
+    yellow: "#FFFF55", white: "#FFFFFF",
+  };
+
+  let display = (prefix || "PLAYER").trim();
+
+  if (tier) {
+    const escaped = tier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    display = display.replace(
+      new RegExp(`\\[\\s*(?:<[^>]+>)*${escaped}\\s*\\]`, "gi"),
+      ""
+    ).trim();
+  }
+
+  if (display.startsWith("[[") && display.endsWith("]]")) {
+    display = display.slice(1, -1).trim();
+  }
+
+  if (!display) display = "PLAYER";
+  if (!(display.startsWith("[") && display.endsWith("]"))) {
+    display = `[${display}]`;
+  }
+
   let color: string | undefined;
 
-  return prefix.split(/(&#[0-9a-fA-F]{6}|&[0-9a-fA-F]|&r)/gi).map((part, index) => {
-    if (/^&#[0-9a-fA-F]{6}$/i.test(part)) {
-      color = `#${part.slice(2)}`;
-      return null;
-    }
+  return display
+    .split(/(<\/?[a-zA-Z_]+>|<#[0-9a-fA-F]{6}>|&#[0-9a-fA-F]{6}|&[0-9a-fA-F]|&r)/gi)
+    .map((part, index) => {
+      const mini = part.match(/^<([a-zA-Z_]+)>$/);
+      const closing = part.match(/^<\/([a-zA-Z_]+)>$/);
 
-    if (/^&[0-9a-fA-F]$/i.test(part)) {
-      color = legacyColors[part[1].toLowerCase()];
-      return null;
-    }
+      if (mini) {
+        const name = mini[1].toLowerCase();
+        if (miniColors[name]) color = miniColors[name];
+        else if (name === "reset") color = undefined;
+        return null;
+      }
 
-    if (/^&r$/i.test(part)) {
-      color = undefined;
-      return null;
-    }
+      if (closing) {
+        if (miniColors[closing[1].toLowerCase()]) color = undefined;
+        return null;
+      }
 
-    return (
-      <span key={index} style={color ? { color } : undefined}>
-        {part}
-      </span>
-    );
-  });
+      if (/^<#[0-9a-fA-F]{6}>$/.test(part)) {
+        color = part.slice(1, -1);
+        return null;
+      }
+
+      if (/^&#[0-9a-fA-F]{6}$/i.test(part)) {
+        color = `#${part.slice(2)}`;
+        return null;
+      }
+
+      if (/^&[0-9a-fA-F]$/i.test(part)) {
+        color = legacyColors[part[1].toLowerCase()];
+        return null;
+      }
+
+      if (/^&r$/i.test(part)) {
+        color = undefined;
+        return null;
+      }
+
+      return <span key={index} style={color ? { color } : undefined}>{part}</span>;
+    });
 };
-
 export default function PlayerProfile({
   uuid,
   onBack,
@@ -253,7 +300,7 @@ export default function PlayerProfile({
                 </h1>
                 {validPrefix && (
                   <span className="mt-3 inline-block rounded-md border border-volt/30 bg-volt/10 px-3 py-1 font-mono text-xs text-volt">
-                    {renderMinecraftPrefix(validPrefix)}
+                    {renderMinecraftPrefix(validPrefix, bestLadder?.tier)}
                   </span>
                 )}
                 <p className="mt-3 break-all font-mono text-[10px] text-mist">

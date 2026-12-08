@@ -53,7 +53,7 @@ function Trend({ t }: { t: LBRow["trend"] }) {
   return <Minus className="h-4 w-4 text-mist" />;
 }
 
-const renderMinecraftPrefix = (prefix: string) => {
+const renderMinecraftPrefix = (prefix: string, tier?: string | null) => {
   const legacyColors: Record<string, string> = {
     "0": "#000000", "1": "#0000AA", "2": "#00AA00",
     "3": "#00AAAA", "4": "#AA0000", "5": "#AA00AA",
@@ -74,10 +74,24 @@ const renderMinecraftPrefix = (prefix: string) => {
     yellow: "#FFFF55", white: "#FFFFFF",
   };
 
-  const value = prefix.trim() || "PLAYER";
-  const display = value.startsWith("[") && value.endsWith("]")
-    ? value
-    : `[${value}]`;
+  let display = (prefix || "PLAYER").trim();
+
+  if (tier) {
+    const escaped = tier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    display = display.replace(
+      new RegExp(`\\[\\s*(?:<[^>]+>)*${escaped}\\s*\\]`, "gi"),
+      ""
+    ).trim();
+  }
+
+  if (display.startsWith("[[") && display.endsWith("]]")) {
+    display = display.slice(1, -1).trim();
+  }
+
+  if (!display) display = "PLAYER";
+  if (!(display.startsWith("[") && display.endsWith("]"))) {
+    display = `[${display}]`;
+  }
 
   let color: string | undefined;
 
@@ -88,12 +102,14 @@ const renderMinecraftPrefix = (prefix: string) => {
       const closing = part.match(/^<\/([a-zA-Z_]+)>$/);
 
       if (mini) {
-        color = miniColors[mini[1].toLowerCase()] || color;
+        const name = mini[1].toLowerCase();
+        if (miniColors[name]) color = miniColors[name];
+        else if (name === "reset") color = undefined;
         return null;
       }
 
-      if (closing || /^<reset>$/i.test(part) || /^&r$/i.test(part)) {
-        color = undefined;
+      if (closing) {
+        if (miniColors[closing[1].toLowerCase()]) color = undefined;
         return null;
       }
 
@@ -112,11 +128,12 @@ const renderMinecraftPrefix = (prefix: string) => {
         return null;
       }
 
-      return (
-        <span key={index} style={color ? { color } : undefined}>
-          {part}
-        </span>
-      );
+      if (/^&r$/i.test(part)) {
+        color = undefined;
+        return null;
+      }
+
+      return <span key={index} style={color ? { color } : undefined}>{part}</span>;
     });
 };
 function PodiumCard({
@@ -166,7 +183,7 @@ function PodiumCard({
       </h3>
       <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
         <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] tracking-widest text-mist">
-          {renderMinecraftPrefix(row.tag || "PLAYER")}
+          {renderMinecraftPrefix(row.tag || "PLAYER", row.tier)}
         </span>
         {row.tier && row.tier !== "—" && (
           <span className="rounded-md border border-volt/30 bg-volt/10 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-volt">
@@ -576,7 +593,7 @@ export default function Leaderboard({
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-1.5">
                           <span className="font-mono text-[10px] tracking-widest text-mist">
-                            {renderMinecraftPrefix(r.tag || "PLAYER")}
+                            {renderMinecraftPrefix(r.tag || "PLAYER", r.tier)}
                           </span>
                           {r.tier && r.tier !== "—" && (
                             <span className="rounded border border-volt/30 bg-volt/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-volt">
