@@ -159,11 +159,10 @@ export default function Hero() {
 
           <Reveal delay={180}>
             <p className="mt-8 max-w-xl text-base leading-relaxed text-mist md:text-lg">
-              The competitive <span className="text-white">cross-play</span> Minecraft PvP server
-              — Java and Bedrock fight in the same arenas. Nodebuff, Sumo, Build UHC and a ranked
-              ladder that never sleeps, running a locked <span className="text-white">20 TPS</span>{" "}
-              on enterprise hardware. Zero lag, zero mercy.
-            </p>
+  The competitive <span className="text-white">Java Edition</span> Minecraft PvP server.
+  Fight across ranked ladders, sharpen your skills in practice, and compete for the top spot.
+  Every match is a chance to improve.
+</p>
           </Reveal>
 
           <Reveal delay={260}>

@@ -7,24 +7,11 @@ export type LBRow = {
   streak: number;
   kdr: number;
   elo: number;
+  playtimeSeconds?: number;
   uuid?: string;
+  skinUrl?: string | null;
   trend: "up" | "down" | "same";
 };
-
-export const leaderboard: LBRow[] = [
-  { name: "Vexil", tag: "ROOK", kills: 41208, wins: 1876, streak: 47, elo: 2200, kdr: 8.94, trend: "same" },
-  { name: "Kryo", tag: "NOVA", kills: 36917, wins: 2011, streak: 38, elo: 2140, kdr: 7.62, trend: "up" },
-  { name: "Sahat", tag: "VOID", kills: 33455, wins: 1654, streak: 29, elo: 2050, kdr: 7.11, trend: "down" },
-  { name: "Nyx", tag: "FLX", kills: 31002, wins: 1498, streak: 24, elo: 1980, kdr: 6.87, trend: "up" },
-  { name: "Frozt", tag: "ECHO", kills: 28774, wins: 1377, streak: 19, elo: 1920, kdr: 6.22, trend: "up" },
-  { name: "Ryn", tag: "SGE", kills: 25419, wins: 1290, streak: 17, elo: 1870, kdr: 5.98, trend: "down" },
-  { name: "Mute", tag: "AST", kills: 23871, wins: 1188, streak: 15, elo: 1810, kdr: 5.64, trend: "same" },
-  { name: "Dusk", tag: "GRV", kills: 21240, wins: 1094, streak: 13, elo: 1750, kdr: 5.21, trend: "up" },
-  { name: "Aether", tag: "PRM", kills: 19877, wins: 1021, streak: 11, elo: 1690, kdr: 4.95, trend: "down" },
-  { name: "Kilo", tag: "MX", kills: 17502, wins: 940, streak: 9, elo: 1640, kdr: 4.61, trend: "up" },
-  { name: "Sova", tag: "92", kills: 15288, wins: 861, streak: 7, elo: 1590, kdr: 4.32, trend: "same" },
-  { name: "Jinx", tag: "LT", kills: 13007, wins: 802, streak: 5, elo: 1530, kdr: 3.97, trend: "down" },
-];
 
 export const lbTabs = [
   { id: "elo", label: "Elo" },
@@ -32,6 +19,7 @@ export const lbTabs = [
   { id: "wins", label: "Wins" },
   { id: "streak", label: "Win Streak" },
   { id: "kdr", label: "KDR" },
+  { id: "playtimeSeconds", label: "Playtime" },
 ] as const;
 
 export type Rank = {
@@ -97,13 +85,8 @@ export const modes = [
 
 export const DISCORD_URL = "https://discord.rookmc.top";
 export const STORE_URL = "https://store.rookmc.top";
-export const SERVER_IP = import.meta.env.VITE_SERVER_ADDRESS || "play.rookmc.top";
-export const SERVER_IP_BEDROCK = import.meta.env.VITE_BEDROCK_ADDRESS || `${SERVER_IP}:5012`;
-
-export const serverIps = [
-  { label: "Java", ip: SERVER_IP },
-  { label: "Bedrock", ip: SERVER_IP_BEDROCK },
-] as const;
+export const SERVER_IP =
+  import.meta.env.VITE_SERVER_ADDRESS || "play.rookmc.top";
 
 export const ladders = [
   { id: "overall", label: "Overall" },

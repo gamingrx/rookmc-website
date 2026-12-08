@@ -11,7 +11,6 @@ import { cn } from "../utils/cn";
 import { Avatar, Reveal, SectionHeading } from "./shared";
 import MinecraftHead2D from "./MinecraftHead2D";
 import {
-  leaderboard as demoLeaderboard,
   lbTabs,
   ladders,
   type LBRow,
@@ -336,7 +335,7 @@ export default function Leaderboard({
   }, [search]);
 
   const usingLive = Boolean(API_URL && apiRows !== null);
-  const sourceRows = usingLive ? apiRows! : demoLeaderboard;
+  const sourceRows = apiRows ?? [];
   const rows = useMemo(
     () =>
       [...sourceRows].sort(
@@ -397,9 +396,13 @@ export default function Leaderboard({
                     usingLive ? "bg-volt pulse-dot" : "bg-amber-400",
                   )}
                 />
-                {usingLive
-                  ? `LIVE · Updated ${updatedLabel}`
-                  : "DEMO DATA · API not connected"}
+{usingLive
+  ? `LIVE · Updated ${updatedLabel}`
+  : loading
+    ? "CONNECTING TO API"
+    : apiError
+      ? "API OFFLINE"
+      : "API NOT CONFIGURED"}
                 {loading && <RefreshCw className="h-3 w-3 animate-spin" />}
               </div>
               <select
@@ -461,10 +464,10 @@ export default function Leaderboard({
           </Reveal>
         </div>
         {apiError && API_URL && (
-          <p className="mb-4 font-mono text-xs text-amber-300">
-            Live API unavailable ({apiError}); showing sample data.
-          </p>
-        )}
+  <p className="mb-4 font-mono text-xs text-amber-300">
+    Live leaderboard unavailable: {apiError}. Please try refreshing.
+  </p>
+)}
 
         <Reveal delay={80}>
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -478,7 +481,11 @@ export default function Leaderboard({
               <p className="mt-1 text-xs text-mist">
                 {usingLive
                   ? "Live server leaderboard"
-                  : "Sample leaderboard data"}
+                  : loading
+                    ? "Loading live data..."
+                    : apiError
+                      ? "Live data unavailable"
+                      : "No live data available"}
               </p>
             </div>
             <div className="rounded-2xl border border-white/8 bg-panel/60 p-5">
@@ -568,7 +575,7 @@ export default function Leaderboard({
                   ? "Global player search"
                   : usingLive
                     ? "Live server data"
-                    : "Sample players"}
+                    : "Live data unavailable"}
               </span>
             </div>
             <div key={`${tab}-${ladder}`}>
@@ -627,16 +634,31 @@ export default function Leaderboard({
                   Searching all players...
                 </div>
               )}
-              {!searchLoading && !searchError && displayRows.length === 0 && (
-                <div className="px-6 py-12 text-center">
-                  <p className="font-display text-lg font-bold text-white">
-                    No players found
-                  </p>
-                  <p className="mt-1 font-mono text-xs text-mist">
-                    Try another username or clear your search.
-                  </p>
-                </div>
-              )}
+              {!loading &&
+  !searchLoading &&
+  !searchError &&
+  displayRows.length === 0 && (
+    <div className="px-6 py-12 text-center">
+      <p className="font-display text-lg font-bold text-white">
+        {searching
+          ? "No players found"
+          : apiError
+            ? "Leaderboard unavailable"
+            : !API_URL
+              ? "Live stats not configured"
+              : "No ranked players yet"}
+      </p>
+      <p className="mt-1 font-mono text-xs text-mist">
+        {searching
+          ? "Try another username or clear your search."
+          : apiError
+            ? "Live stats couldn't be loaded. Please try refreshing."
+            : !API_URL
+              ? "The leaderboard API connection hasn't been configured."
+              : "There are currently no players ranked in this ladder."}
+      </p>
+    </div>
+  )}
             </div>
           </div>
         </Reveal>

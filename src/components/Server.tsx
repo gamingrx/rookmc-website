@@ -1,56 +1,56 @@
 import { Globe, ShieldCheck, Swords, Trophy, Users, Zap, type LucideIcon } from "lucide-react";
 import { Reveal, SectionHeading } from "./shared";
 import ServerStatus from "./ServerStatus";
-import { SERVER_IP, SERVER_IP_BEDROCK } from "../data";
+import { SERVER_IP } from "../data";
 
 const features: { icon: LucideIcon; title: string; desc: string }[] = [
   {
     icon: Zap,
     title: "Performance focused",
-    desc: "A Paper-based PvP setup with arena-focused configuration and lightweight server-side features.",
+    desc: "A Paper-based Minecraft PvP experience built around responsive combat and smooth gameplay.",
   },
   {
     icon: ShieldCheck,
     title: "Fair-play protection",
-    desc: "Server-side protection and staff moderation help keep matches fair for everyone.",
+    desc: "Server-side protection and staff moderation help keep matches fair.",
   },
   {
     icon: Swords,
     title: "Ranked ladders",
-    desc: "Ten PvP styles with their own ratings, so players can compete in the modes they enjoy.",
+    desc: "Compete across dedicated PvP ladders, build your rating, and climb the leaderboard.",
   },
   {
     icon: Trophy,
-    title: "Events & fun modes",
-    desc: "Practice, compete with friends, and take part in special events and casual game modes.",
+    title: "Practice & events",
+    desc: "Sharpen your skills, challenge other players, and take part in community events.",
   },
   {
     icon: Globe,
-    title: "Java + Bedrock Cross-play",
-    desc: `Geyser bridges both editions — Bedrock players connect on ${SERVER_IP_BEDROCK} and fight side by side with Java.`,
+    title: "Java Edition",
+    desc: "Play on Minecraft Java Edition with support for the server's configured versions.",
   },
   {
     icon: Users,
     title: "Community",
-    desc: "Meet other players, find practice partners, and follow server announcements through the community channels.",
+    desc: "Meet other players, find practice partners, and follow server announcements on Discord.",
   },
 ];
 
 const steps = [
   {
     n: "01",
-    title: "Launch your edition",
-    desc: "Java 1.8.9 up to 1.21, or Bedrock on any device — one account plays on both platforms.",
+    title: "Launch Minecraft Java",
+    desc: "Open Minecraft Java Edition using a version supported by the server.",
   },
   {
     n: "02",
-    title: "Add the server",
-    desc: `Java → address ${SERVER_IP}. Bedrock → address ${SERVER_IP} with port 5012.`,
+    title: "Add RookMC",
+    desc: `Add the server address: ${SERVER_IP}`,
   },
   {
     n: "03",
-    title: "Drop into spawn",
-    desc: "Hit Join Server, grab a kit, and queue for your first ranked match.",
+    title: "Join the arena",
+    desc: "Connect to RookMC, choose your preferred game mode, and start playing.",
   },
 ];
 

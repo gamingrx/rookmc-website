@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Copy, Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Logo, toast } from "./shared";
-import { DISCORD_URL, serverIps, SERVER_IP } from "../data";
+import { DISCORD_URL, SERVER_IP } from "../data";
 
 const links = [
   { label: "Server", href: "#server" },
@@ -123,25 +123,22 @@ export default function Nav() {
           ))}
         </nav>
         <div className="space-y-2.5 px-8 pb-10">
-          {serverIps.map((s) => (
-            <button
-              key={s.label}
-              onClick={() => {
-                copyIp(s.label, s.ip);
-                setOpen(false);
-              }}
-              className="flex w-full items-center justify-between rounded-2xl border border-white/12 bg-white/5 px-5 py-4 font-mono text-sm text-white"
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="w-16 text-left text-[10px] uppercase tracking-[0.2em] text-volt">
-                  {s.label}
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-volt pulse-dot" />
-                {s.ip}
-              </span>
-              <Copy className="h-4 w-4 text-mist" />
-            </button>
-          ))}
+          <button
+  onClick={() => {
+    copyIp("Java", SERVER_IP);
+    setOpen(false);
+  }}
+  className="flex w-full items-center justify-between rounded-2xl border border-white/12 bg-white/5 px-5 py-4 font-mono text-sm text-white"
+>
+  <span className="flex items-center gap-2.5">
+    <span className="w-16 text-left text-[10px] uppercase tracking-[0.2em] text-volt">
+      Java
+    </span>
+    <span className="h-1.5 w-1.5 rounded-full bg-volt pulse-dot" />
+    {SERVER_IP}
+  </span>
+  <Copy className="h-4 w-4 text-mist" />
+</button>
         </div>
       </div>
     </>

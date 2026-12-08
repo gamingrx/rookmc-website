@@ -1,5 +1,5 @@
 import { Logo, PixelRook } from "./shared";
-import { DISCORD_URL, serverIps } from "../data";
+import { DISCORD_URL, SERVER_IP } from "../data";
 
 const nav = [
   { label: "Server", href: "#server" },
@@ -20,16 +20,11 @@ export default function Footer() {
               that never logs off.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {serverIps.map((s) => (
-                <span
-                  key={s.label}
-                  className="inline-flex items-center gap-2.5 rounded-lg border border-white/10 bg-ink/60 px-4 py-2.5 font-mono text-xs text-volt"
-                >
-                  <PixelRook className="h-4 w-4" />
-                  <span className="text-mist">{s.label}</span>
-                  {s.ip}
-                </span>
-              ))}
+              <span className="inline-flex items-center gap-2.5 rounded-lg border border-white/10 bg-ink/60 px-4 py-2.5 font-mono text-xs text-volt">
+  <PixelRook className="h-4 w-4" />
+  <span className="text-mist">Java</span>
+  {SERVER_IP}
+</span>
             </div>
           </div>
 
