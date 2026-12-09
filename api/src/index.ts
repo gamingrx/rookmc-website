@@ -33,6 +33,10 @@ const ladders = new Set([
   "builduhc",
   "diamondpotion",
   "netheritepotion",
+  "creeper",
+  "smpkit",
+  "spleef",
+  "sumo",
 ]);
 
 const validResult = new Set(["win", "loss", "draw", "unknown"]);
