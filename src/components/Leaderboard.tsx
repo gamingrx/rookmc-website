@@ -6,6 +6,7 @@ import {
   TrendingUp,
   RefreshCw,
   Search,
+  X,
 } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Avatar, Reveal, SectionHeading } from "./shared";
@@ -152,10 +153,12 @@ function PodiumCard({
     <div
       onClick={() => row.uuid && onPlayerClick(row.uuid)}
       className={cn(
-        "relative flex cursor-pointer flex-col items-center rounded-3xl border p-6 text-center transition-all duration-500",
+        "group relative flex cursor-pointer flex-col items-center rounded-3xl border p-6 text-center transition-all duration-300 hover:-translate-y-1",
         big
-          ? "border-volt/50 bg-gradient-to-b from-volt/12 to-panel shadow-[0_0_60px_rgba(185,241,44,0.15)]"
-          : "border-white/10 bg-panel/70",
+          ? "border-volt/50 bg-gradient-to-b from-volt/12 via-panel to-panel shadow-[0_0_60px_rgba(185,241,44,0.15)] hover:border-volt/70 hover:shadow-[0_0_70px_rgba(185,241,44,0.2)]"
+          : rank === 2
+            ? "border-slate-300/25 bg-gradient-to-b from-slate-300/[0.07] to-panel/80 hover:border-slate-300/40"
+            : "border-orange-400/25 bg-gradient-to-b from-orange-400/[0.07] to-panel/80 hover:border-orange-400/40",
       )}
     >
       {big && (
@@ -165,11 +168,27 @@ function PodiumCard({
         </span>
       )}
       <span
-        className={cn("font-mono text-xs", big ? "text-volt" : "text-mist")}
+        className={cn(
+          "rounded-full border px-3 py-1 font-mono text-xs font-bold tracking-wider",
+          big
+            ? "border-volt/30 bg-volt/10 text-volt"
+            : rank === 2
+              ? "border-slate-300/25 bg-slate-300/10 text-slate-200"
+              : "border-orange-400/25 bg-orange-400/10 text-orange-300",
+        )}
       >
         #{rank}
       </span>
-      <div className="mt-3">
+      <div
+        className={cn(
+          "mt-4 overflow-hidden rounded-2xl border p-1 transition-colors",
+          big
+            ? "border-volt/40 bg-volt/5 group-hover:border-volt/70"
+            : rank === 2
+              ? "border-slate-300/25 bg-slate-300/5 group-hover:border-slate-300/50"
+              : "border-orange-400/25 bg-orange-400/5 group-hover:border-orange-400/50",
+        )}
+      >
         <MinecraftHead2D name={row.name} uuid={row.uuid} size={big ? 72 : 56} />
       </div>
       <h3
@@ -225,6 +244,11 @@ export default function Leaderboard({
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [tab, ladder, search]);
 
   useEffect(() => {
     if (
@@ -355,7 +379,14 @@ export default function Leaderboard({
   const filteredRows = useGlobalSearch
     ? (remoteSearchRows ?? [])
     : localFilteredRows;
-  const displayRows = searching ? filteredRows : filteredRows.slice(3, 10);
+  const rankingRows = searching ? filteredRows : filteredRows.slice(3);
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(rankingRows.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const displayRows = rankingRows.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
   const [first, second, third] = rows;
   const updatedLabel = lastUpdated
     ? new Date(lastUpdated).toLocaleTimeString()
@@ -389,7 +420,7 @@ export default function Leaderboard({
             className="w-full min-w-0 lg:mb-12 lg:w-auto lg:min-w-[360px] 2xl:mb-16"
           >
             <div className="flex w-full min-w-0 flex-col gap-3 sm:items-end">
-              <div className="flex items-center gap-2 rounded-full border border-white/12 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-mist">
+              <div className="flex items-center gap-2 rounded-full border border-white/12 bg-panel/50 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-mist transition-colors">
                 <span
                   className={cn(
                     "h-2 w-2 rounded-full",
@@ -405,17 +436,22 @@ export default function Leaderboard({
       : "API NOT CONFIGURED"}
                 {loading && <RefreshCw className="h-3 w-3 animate-spin" />}
               </div>
-              <select
-                value={ladder}
-                onChange={(e) => setLadder(e.target.value)}
-                className="w-full max-w-full rounded-full border border-white/12 bg-panel px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white outline-none focus:border-volt/50 sm:w-auto"
-              >
-                {ladders.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
+              <label className="flex w-full items-center gap-3 rounded-full border border-white/12 bg-panel/80 px-4 py-2 transition-colors hover:border-volt/30 sm:w-auto">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-mist">
+                  Ladder
+                </span>
+                <select
+                  value={ladder}
+                  onChange={(e) => setLadder(e.target.value)}
+                  className="min-w-0 flex-1 cursor-pointer bg-transparent font-mono text-[11px] font-semibold uppercase tracking-wider text-white outline-none sm:flex-none"
+                >
+                  {ladders.map((l) => (
+                    <option key={l.id} value={l.id} className="bg-[#111] text-white">
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="flex w-full flex-wrap justify-start rounded-2xl border border-white/12 bg-panel/70 p-1 sm:w-auto sm:justify-end sm:rounded-full">
                 {lbTabs
                   .filter(
@@ -428,10 +464,10 @@ export default function Leaderboard({
                       key={t.id}
                       onClick={() => setTab(t.id)}
                       className={cn(
-                        "rounded-full px-3 py-2 font-mono text-[10px] uppercase tracking-wider transition-all duration-300",
+                        "rounded-full px-3 py-2 font-mono text-[10px] uppercase tracking-wider transition-all duration-200",
                         tab === t.id
-                          ? "bg-volt font-semibold text-ink"
-                          : "text-mist hover:text-white",
+                          ? "bg-volt font-semibold text-ink shadow-[0_0_18px_rgba(190,255,0,0.18)]"
+                          : "text-mist hover:bg-white/[0.045] hover:text-white",
                       )}
                     >
                       {t.label}
@@ -439,7 +475,7 @@ export default function Leaderboard({
                   ))}
               </div>
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-white/12 bg-panel px-4 py-2.5 sm:min-w-[220px] xl:min-w-[280px]">
+                <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-white/12 bg-panel px-4 py-2.5 transition-colors focus-within:border-volt/50 sm:min-w-[220px] xl:min-w-[280px]">
                   <Search className="h-4 w-4 shrink-0 text-mist" />
                   <input
                     value={search}
@@ -448,6 +484,16 @@ export default function Leaderboard({
                     aria-label="Search players"
                     className="w-full min-w-0 bg-transparent font-mono text-xs text-white outline-none placeholder:text-mist/60"
                   />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      aria-label="Clear player search"
+                      className="rounded-full p-1 text-mist transition hover:bg-white/10 hover:text-volt"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </label>
                 <button
                   onClick={() => setRefreshKey((key) => key + 1)}
@@ -471,7 +517,7 @@ export default function Leaderboard({
 
         <Reveal delay={80}>
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <div className="rounded-2xl border border-white/8 bg-panel/60 p-5">
+            <div className="group rounded-2xl border border-white/8 bg-panel/60 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-volt/30 hover:bg-panel">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">
                 Players ranked
               </p>
@@ -488,7 +534,7 @@ export default function Leaderboard({
                       : "No live data available"}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-panel/60 p-5">
+            <div className="group rounded-2xl border border-white/8 bg-panel/60 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-volt/30 hover:bg-panel">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">
                 Top {meta[tab].label}
               </p>
@@ -499,7 +545,7 @@ export default function Leaderboard({
                 {topPlayer ? topPlayer.name : "No players ranked yet"}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-panel/60 p-5 sm:col-span-2 xl:col-span-1">
+            <div className="group rounded-2xl border border-white/8 bg-panel/60 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-volt/30 hover:bg-panel sm:col-span-2 xl:col-span-1">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">
                 Selected ladder
               </p>
@@ -513,7 +559,7 @@ export default function Leaderboard({
 
         {!searching && (
           <Reveal>
-            <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3 md:gap-5 xl:gap-6">
+            <div className="grid grid-cols-1 items-end gap-5 border-t border-white/5 pt-6 md:grid-cols-3 md:gap-5 md:pt-8 xl:gap-6">
               {second && (
                 <div
                   className="rise order-2 md:order-1"
@@ -559,15 +605,15 @@ export default function Leaderboard({
         )}
         <Reveal delay={120}>
           <div className="mt-6 overflow-hidden rounded-3xl border border-white/8 bg-panel/50">
-            <div className="flex flex-col gap-2 border-b border-white/8 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-mist">
+            <div className="flex flex-col gap-3 border-b border-white/8 bg-white/[0.015] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
                 {searching
                   ? search.trim().length < 2
                     ? "Type 2+ characters to search"
                     : searchLoading
                       ? "Searching players..."
                       : `Search results · ${filteredRows.length}`
-                  : `Top ${rows.length}`}{" "}
+                  : `Rankings · ${rankingRows.length}`}{" "}
                 — {meta[tab].label}
               </span>
               <span className="font-mono text-[11px] text-mist">
@@ -578,22 +624,33 @@ export default function Leaderboard({
                     : "Live data unavailable"}
               </span>
             </div>
+            <div
+              className="hidden border-b border-white/8 bg-white/[0.025] px-6 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-mist sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:items-center sm:gap-4"
+            >
+              <span>Rank</span>
+              <span>Player</span>
+              <span className="text-center">Trend</span>
+              <span className="text-right">{meta[tab].label}</span>
+            </div>
             <div key={`${tab}-${ladder}`}>
               {displayRows.map((r, i) => {
-                const rank = searching ? i + 1 : i + 4;
+                const rank = searching
+                  ? (currentPage - 1) * pageSize + i + 1
+                  : 3 + (currentPage - 1) * pageSize + i + 1;
                 return (
                   <div
                     key={r.uuid ?? r.name}
                     onClick={() => r.uuid && onPlayerClick(r.uuid)}
-                    className="rise group cursor-pointer grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/5 px-3 py-3.5 transition-colors duration-200 last:border-0 hover:bg-white/4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-6 sm:py-4 xl:py-5"
+                    className="rise group cursor-pointer grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/5 px-3 py-3.5 transition-all duration-200 last:border-0 hover:border-volt/15 hover:bg-volt/[0.035] hover:shadow-[inset_3px_0_0_rgba(190,255,0,0.45)] sm:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-6 sm:py-4 xl:py-5"
                     style={{ animationDelay: `${i * 45}ms` }}
                   >
-                    <span className="font-mono text-sm text-mist">
-                      <span className="text-white/30">#</span>
-                      {rank}
+                    <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-white/8 bg-white/[0.025] px-1.5 font-mono text-xs text-mist transition-colors group-hover:border-volt/25 group-hover:text-volt">
+                      <span className="text-white/30">#</span>{rank}
                     </span>
                     <span className="flex min-w-0 items-center gap-3.5">
-                      <MinecraftHead2D name={r.name} uuid={r.uuid} size={38} />
+                      <span className="overflow-hidden rounded-lg border border-white/10 transition-colors group-hover:border-volt/30">
+                        <MinecraftHead2D name={r.name} uuid={r.uuid} size={38} />
+                      </span>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold text-white">
                           {r.name}
@@ -613,7 +670,7 @@ export default function Leaderboard({
                     <span className="hidden sm:block">
                       <Trend t={r.trend} />
                     </span>
-                    <span className="text-right font-display text-base font-bold text-white">
+                    <span className="text-right font-display text-base font-bold text-volt">
                       {meta[tab].format(r)}
                     </span>
                   </div>
@@ -638,7 +695,8 @@ export default function Leaderboard({
   !searchLoading &&
   !searchError &&
   displayRows.length === 0 && (
-    <div className="px-6 py-12 text-center">
+    <div className="border-t border-white/5 bg-white/[0.015] px-6 py-14 text-center">
+      <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-volt/70 shadow-[0_0_16px_rgba(190,255,0,0.25)]" />
       <p className="font-display text-lg font-bold text-white">
         {searching
           ? "No players found"
@@ -660,6 +718,31 @@ export default function Leaderboard({
     </div>
   )}
             </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-4 border-t border-white/8 px-4 py-4 sm:px-6">
+                <span className="font-mono text-[11px] text-mist">
+                  PAGE {currentPage} / {totalPages}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={currentPage === 1}
+                    onClick={() => setPage(currentPage - 1)}
+                    className="rounded-xl border border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white transition hover:border-volt/40 hover:text-volt disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setPage(currentPage + 1)}
+                    className="rounded-xl border border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white transition hover:border-volt/40 hover:text-volt disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </Reveal>
       </div>
