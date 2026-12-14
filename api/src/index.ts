@@ -1,6 +1,8 @@
 export interface Env {
   DB: D1Database;
   ROOKMC_INGEST_TOKEN: string;
+  ROOKMC_VERIFY_BOT_TOKEN: string;
+  ROOKMC_VERIFY_SERVER_TOKEN: string;
 }
 
 const cors = {
@@ -41,6 +43,81 @@ const ladders = new Set([
 
 const validResult = new Set(["win", "loss", "draw", "unknown"]);
 
+const validNonNegativeInteger = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 0
+  ) return null;
+  return value;
+};
+
+const validNullableInteger = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) return null;
+  return value;
+};
+
+const validTimestamp = (value: unknown, fallback: string): string => {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+  ) return fallback;
+
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return fallback;
+  return new Date(timestamp).toISOString();
+};
+
+const verifyAuth = async (
+  request: Request,
+  expectedToken: string,
+): Promise<boolean> => {
+  if (!expectedToken) return false;
+
+  const supplied = request.headers.get("Authorization") || "";
+  const expected = `Bearer ${expectedToken}`;
+  const encoder = new TextEncoder();
+
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(supplied)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+  ]);
+
+  const x = new Uint8Array(a);
+  const y = new Uint8Array(b);
+
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) {
+    diff |= x[i] ^ y[i];
+  }
+
+  return diff === 0;
+};
+
+const sha256 = async (value: string): Promise<string> => {
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value),
+  );
+
+  return Array.from(new Uint8Array(hash))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+};
+
+const generateVerificationCode = (): string => {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+
+  const hex = Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+
+  return `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}-${hex.slice(12)}`;
+};
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === "OPTIONS") {
@@ -79,7 +156,8 @@ export default {
             COALESCE(MAX(streak),0) AS streak,
             COALESCE(MAX(elo),0) AS elo,
             COALESCE(SUM(deaths),0) AS deaths,
-            COALESCE(MAX(ps.total_playtime_seconds),0) AS playtimeSeconds
+            COALESCE(MAX(ps.total_playtime_seconds),0) AS playtimeSeconds,
+          MAX(ps.skin_url) AS skinUrl
           FROM ladder_stats
           LEFT JOIN player_stats ps
             ON ps.player_uuid = ladder_stats.player_uuid
@@ -91,14 +169,18 @@ export default {
       } else {
         result = await env.DB.prepare(
           `
-          SELECT player_uuid AS uuid, player_name AS name,
-            COALESCE(NULLIF(prefix,''), 'PLAYER') AS tag,
+          SELECT ladder_stats.player_uuid AS uuid,
+            ladder_stats.player_name AS name,
+            COALESCE(NULLIF(ladder_stats.prefix,''), 'PLAYER') AS tag,
             tier, COALESCE(kills,0) AS kills,
             COALESCE(wins,0) AS wins,
             COALESCE(streak,0) AS streak,
             COALESCE(elo,0) AS elo,
-            COALESCE(deaths,0) AS deaths
+            COALESCE(deaths,0) AS deaths,
+            ps.skin_url AS skinUrl
           FROM ladder_stats
+          LEFT JOIN player_stats ps
+            ON ps.player_uuid = ladder_stats.player_uuid
           WHERE ladder = ?
           ORDER BY elo DESC, wins DESC
           LIMIT 100
@@ -138,20 +220,23 @@ export default {
       const result = await env.DB.prepare(
         `
         SELECT
-          player_uuid AS uuid,
-          MAX(player_name) AS name,
+          ladder_stats.player_uuid AS uuid,
+          MAX(ladder_stats.player_name) AS name,
           COALESCE(MAX(NULLIF(prefix,'')), 'PLAYER') AS tag,
           COALESCE(SUM(kills),0) AS kills,
           COALESCE(SUM(deaths),0) AS deaths,
           COALESCE(SUM(wins),0) AS wins,
           COALESCE(SUM(losses),0) AS losses,
           COALESCE(MAX(streak),0) AS streak,
-          COALESCE(MAX(elo),0) AS elo
+          COALESCE(MAX(ladder_stats.elo),0) AS elo,
+          MAX(ps.skin_url) AS skinUrl
         FROM ladder_stats
-        WHERE player_name LIKE ? COLLATE NOCASE
-        GROUP BY player_uuid
+        LEFT JOIN player_stats ps
+          ON ps.player_uuid = ladder_stats.player_uuid
+        WHERE ladder_stats.player_name LIKE ? COLLATE NOCASE
+        GROUP BY ladder_stats.player_uuid
         ORDER BY
-          CASE WHEN LOWER(MAX(player_name)) = LOWER(?) THEN 0 ELSE 1 END,
+          CASE WHEN LOWER(MAX(ladder_stats.player_name)) = LOWER(?) THEN 0 ELSE 1 END,
           name COLLATE NOCASE
         LIMIT 20
       `,
@@ -208,7 +293,9 @@ export default {
           .all(),
         env.DB.prepare(
           `
-          SELECT total_playtime_seconds AS playtimeSeconds
+          SELECT
+            total_playtime_seconds AS playtimeSeconds,
+            skin_url AS skinUrl
           FROM player_stats
           WHERE player_uuid = ?
         `,
@@ -222,6 +309,146 @@ export default {
         ladders: stats.results || [],
         matchHistory: history.results || [],
         playtimeSeconds: playtime?.playtimeSeconds ?? 0,
+        skinUrl: playtime?.skinUrl ?? null,
+      });
+    }
+
+
+    // Discord bot: create a one-time verification code.
+    if (url.pathname === "/api/verify/code" && request.method === "POST") {
+      if (!(await verifyAuth(request, env.ROOKMC_VERIFY_BOT_TOKEN))) {
+        return json({ error: "Unauthorized" }, 401);
+      }
+
+      let body: any;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "Invalid JSON" }, 400);
+      }
+
+      const discordId = body?.discordId;
+      if (
+        typeof discordId !== "string" ||
+        !/^\d{17,20}$/.test(discordId)
+      ) {
+        return json({ error: "Invalid Discord ID" }, 400);
+      }
+
+      const code = generateVerificationCode();
+      const codeHash = await sha256(code);
+      const now = Math.floor(Date.now() / 1000);
+      const expiresAt = now + 300;
+
+      await env.DB.batch([
+        env.DB.prepare(
+          "DELETE FROM discord_verification_codes WHERE expires_at <= ?",
+        ).bind(now),
+        env.DB.prepare(
+          "DELETE FROM discord_verification_codes WHERE discord_id = ?",
+        ).bind(discordId),
+        env.DB.prepare(
+          `INSERT INTO discord_verification_codes
+           (code_hash, discord_id, expires_at, created_at)
+           VALUES (?, ?, ?, ?)`,
+        ).bind(codeHash, discordId, expiresAt, now),
+      ]);
+
+      return json({
+        ok: true,
+        code,
+        expiresIn: 300,
+      });
+    }
+
+    // PvP Minecraft server: redeem a one-time verification code.
+    if (url.pathname === "/api/verify/redeem" && request.method === "POST") {
+      if (!(await verifyAuth(request, env.ROOKMC_VERIFY_SERVER_TOKEN))) {
+        return json({ error: "Unauthorized" }, 401);
+      }
+
+      let body: any;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "Invalid JSON" }, 400);
+      }
+
+      const code =
+        typeof body?.code === "string" ? body.code.trim().toUpperCase() : "";
+      const uuid =
+        typeof body?.uuid === "string" ? body.uuid.toLowerCase() : "";
+      const name = body?.name;
+
+      if (!/^[A-F0-9]{4}(?:-[A-F0-9]{4}){3}$/.test(code)) {
+        return json({ error: "Invalid or expired code" }, 400);
+      }
+
+      if (
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid) ||
+        typeof name !== "string" ||
+        !/^[A-Za-z0-9_]{1,16}$/.test(name)
+      ) {
+        return json({ error: "Invalid Minecraft account" }, 400);
+      }
+
+      const now = Math.floor(Date.now() / 1000);
+      const codeHash = await sha256(code);
+
+      const verification = await env.DB.prepare(
+        `SELECT discord_id
+         FROM discord_verification_codes
+         WHERE code_hash = ? AND expires_at > ?`,
+      )
+        .bind(codeHash, now)
+        .first<{ discord_id: string }>();
+
+      if (!verification) {
+        return json({ error: "Invalid or expired code" }, 400);
+      }
+
+      const results = await env.DB.batch([
+        env.DB.prepare(
+          `INSERT OR IGNORE INTO discord_minecraft_links
+           (discord_id, minecraft_uuid, minecraft_name, linked_at)
+           SELECT discord_id, ?, ?, ?
+           FROM discord_verification_codes
+           WHERE code_hash = ? AND expires_at > ?
+             AND NOT EXISTS (
+               SELECT 1 FROM discord_minecraft_links
+               WHERE discord_id = ?
+                  OR minecraft_uuid = ?
+             )`,
+        ).bind(
+          uuid,
+          name,
+          new Date().toISOString(),
+          codeHash,
+          now,
+          verification.discord_id,
+          uuid,
+        ),
+        env.DB.prepare(
+          `DELETE FROM discord_verification_codes
+           WHERE code_hash = ?
+             AND EXISTS (
+               SELECT 1 FROM discord_minecraft_links
+               WHERE discord_id = ? AND minecraft_uuid = ?
+             )`,
+        ).bind(codeHash, verification.discord_id, uuid),
+      ]);
+
+      if (results[0].meta.changes !== 1) {
+        return json({
+          error: "Account already linked or code already used",
+        }, 409);
+      }
+
+      // This server token is installed only on the PvP backend.
+      return json({
+        ok: true,
+        linked: true,
+        reward: "vip_community",
       });
     }
 
@@ -263,6 +490,10 @@ export default {
           .trim()
           .slice(0, 16);
         const playtimeSeconds = Number(p.playtimeSeconds);
+        const skinUrl = String(p.skinUrl || "").trim();
+        const safeSkinUrl = skinUrl.startsWith(
+          "https://textures.minecraft.net/texture/"
+        ) ? skinUrl : null;
 
         if (
           uuid &&
@@ -275,18 +506,22 @@ export default {
             env.DB.prepare(
               `
             INSERT INTO player_stats (
-              player_uuid, player_name, total_playtime_seconds, updated_at
+              player_uuid, player_name, total_playtime_seconds, skin_url, updated_at
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(player_uuid) DO UPDATE SET
               player_name = excluded.player_name,
               total_playtime_seconds = MAX(
                 player_stats.total_playtime_seconds,
                 excluded.total_playtime_seconds
               ),
+              skin_url = COALESCE(
+                NULLIF(excluded.skin_url, ''),
+                player_stats.skin_url
+              ),
               updated_at = excluded.updated_at
           `,
-            ).bind(uuid, name, playtimeSeconds, now),
+            ).bind(uuid, name, playtimeSeconds, safeSkinUrl, now),
           );
 
           playtimeSaved.add(uuid);
@@ -294,13 +529,23 @@ export default {
 
         const ladder = String(p.ladder || "").toLowerCase();
         const elo = Number(p.elo);
+        const wins = validNonNegativeInteger(p.wins);
+        const losses = validNonNegativeInteger(p.losses);
+        const kills = validNonNegativeInteger(p.kills);
+        const deaths = validNonNegativeInteger(p.deaths);
+        const streak = validNonNegativeInteger(p.streak);
 
         if (
           !uuid ||
           !name ||
           !ladders.has(ladder) ||
           ladder === "overall" ||
-          !Number.isFinite(elo)
+          !Number.isSafeInteger(elo) ||
+          (p.wins != null && wins === null) ||
+          (p.losses != null && losses === null) ||
+          (p.kills != null && kills === null) ||
+          (p.deaths != null && deaths === null) ||
+          (p.streak != null && streak === null)
         )
           continue;
 
@@ -329,12 +574,12 @@ export default {
             uuid,
             name,
             ladder,
-            Math.round(elo),
-            p.wins ?? null,
-            p.losses ?? null,
-            p.kills ?? null,
-            p.deaths ?? null,
-            p.streak ?? null,
+            elo,
+            wins,
+            losses,
+            kills,
+            deaths,
+            streak,
             p.prefix ?? null,
             p.tier ?? null,
             now,
@@ -363,7 +608,19 @@ export default {
         )
           continue;
 
-        const playedAt = m.playedAt ? String(m.playedAt) : now;
+        const playedAt = validTimestamp(m.playedAt, now);
+        const eloBefore = validNullableInteger(m.eloBefore);
+        const eloAfter = validNullableInteger(m.eloAfter);
+        const eloDelta = validNullableInteger(m.eloDelta);
+        const durationSeconds = validNonNegativeInteger(m.durationSeconds);
+
+        if (
+          (m.eloBefore != null && eloBefore === null) ||
+          (m.eloAfter != null && eloAfter === null) ||
+          (m.eloDelta != null && eloDelta === null) ||
+          (m.durationSeconds != null && durationSeconds === null)
+        )
+          continue;
 
         statements.push(
           env.DB.prepare(
@@ -398,10 +655,10 @@ export default {
             ladder,
             result,
             m.score ?? null,
-            m.eloBefore ?? null,
-            m.eloAfter ?? null,
-            m.eloDelta ?? null,
-            m.durationSeconds ?? null,
+            eloBefore,
+            eloAfter,
+            eloDelta,
+            durationSeconds,
             m.ranked ? 1 : 0,
             playedAt,
           ),
