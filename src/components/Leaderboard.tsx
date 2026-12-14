@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "../utils/cn";
-import { Avatar, Reveal, SectionHeading } from "./shared";
+import { Reveal, SectionHeading } from "./shared";
 import MinecraftHead2D from "./MinecraftHead2D";
 import {
   lbTabs,

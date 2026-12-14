@@ -28,7 +28,7 @@ export type Rank = {
   color: string;
   badge?: string;
   featured?: boolean;
-  price: number;
+  price: string;
   perks: string[];
 };
 
@@ -36,36 +36,66 @@ export const ranks: Rank[] = [
   {
     id: "vip",
     name: "VIP",
-    price: 150,
+    price: "FREE",
     color: "#4ade80",
+    badge: "Free rank",
     perks: [
-      "Cosmetic VIP rank identity",
-      "VIP prefix and Discord role, where enabled",
+      "Free by joining the official RookMC Discord",
+      "Party member limit: 4",
+      "VIP prefix",
     ],
   },
   {
     id: "vip-plus",
     name: "VIP+",
-    price: 300,
+    price: "FREE",
     color: "#2dd4bf",
-    badge: "Includes all VIP perks",
+    badge: "Unlock with a badge",
     perks: [
+      "Automatically applied when you unlock an eligible badge",
       "Everything in VIP",
-      "Cosmetic VIP+ rank identity",
-      "Custom chat colour, where enabled",
+      "Party member limit: 6",
+      "Leather armour",
+      "1 shield preset",
+      "VIP+ prefix",
     ],
   },
   {
-    id: "elite",
-    name: "Elite",
-    price: 500,
-    color: "#f2c14e",
-    badge: "Top rank",
-    featured: true,
+    id: "mvp",
+    name: "MVP",
+    price: "৳150 / month",
+    color: "#60a5fa",
+    badge: "Paid rank",
     perks: [
       "Everything in VIP+",
-      "Cosmetic Elite rank identity",
-      "Custom name colour and suffix, where enabled",
+      "Party member limit: 8",
+      "Leather, Gold, Iron and Diamond armour trims",
+      "9 shield presets",
+      "2 offhand items",
+      "5 death effects",
+      "2 saved kit layouts",
+      "Special Discord role",
+    ],
+  },
+  {
+    id: "mvp-plus",
+    name: "MVP+",
+    price: "৳300 / month",
+    color: "#f2c14e",
+    badge: "Premium rank",
+    featured: true,
+    perks: [
+      "Everything in MVP",
+      "Party member limit: 12",
+      "All armour trim types",
+      "All shield presets and offhand items",
+      "All kill effects",
+      "Custom chat colour",
+      "4 saved kit layouts",
+      "Custom name colour and suffix",
+      "Access to all cosmetics sections",
+      "Early access to future cosmetics",
+      "Special Discord role and Discord support",
     ],
   },
 ];
